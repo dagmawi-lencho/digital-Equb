@@ -1,6 +1,6 @@
 # digital-Equb
 
-Digital Equb is a local PHP app for Fayda-based member registration and a simple admin dashboard.
+Digital Equb is a local PHP and SQLite platform for Fayda-based member registration, Super Admin operations, and member dashboards.
 
 ## Run locally
 
@@ -12,8 +12,11 @@ start-server.bat
 ```
 
 3. Open http://127.0.0.1:8080/register.php
-4. Log in to admin at http://127.0.0.1:8080/admin/login.php and add the Fayda API key in Settings.
+4. Member dashboard: http://127.0.0.1:8080/app/index.php
+5. Super Admin: http://127.0.0.1:8080/admin/login.php
 
 Default admin login is `admin` / `admin123`. Change it after first login.
 
-The SQLite database, session files, and member photos stay in `data/` and are not committed.
+Fayda credentials stay on the server. Add or rotate the API key from Admin → Settings → API Integrations.
+
+The SQLite database, session files, member photos, Equb images, and branding uploads stay in `data/` and are not committed.

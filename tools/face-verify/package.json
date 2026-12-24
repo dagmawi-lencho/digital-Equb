@@ -1,0 +1,10 @@
+{
+  "name": "digital-equb-face-match",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "face-api.js": "^0.22.2",
+    "jpeg-js": "^0.4.4",
+    "pngjs": "^7.0.0"
+  }
+}

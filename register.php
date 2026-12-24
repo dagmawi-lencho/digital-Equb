@@ -16,8 +16,10 @@ $csrf = csrf_token();
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="fayda-auth.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261225b">
+    <script src="assets/face-api.min.js" defer></script>
+    <script src="fayda-auth.js?v=20261225b" defer></script>
+    <script src="face-verify.js?v=20261225b" defer></script>
 </head>
 <body class="auth-body">
     <main class="register-page">
@@ -27,10 +29,11 @@ $csrf = csrf_token();
             </a>
             <p class="auth-kicker">Join the circle</p>
             <h1>Save together, grow together.</h1>
-            <p class="auth-copy">Register with your Fayda FAN. We will verify you with OTP and fill in your details.</p>
+            <p class="auth-copy">Register with your Fayda FAN. We will verify OTP, then match a live face to your Fayda photograph.</p>
             <ul class="auth-points">
                 <li>16-digit Fayda FAN</li>
                 <li>OTP verification</li>
+                <li>Live face verification</li>
                 <li>Age 18+ only</li>
             </ul>
         </section>
@@ -40,7 +43,7 @@ $csrf = csrf_token();
                 <a class="back-home" href="index1.htm">Back to home</a>
                 <div class="register-welcome">
                     <h2>Create your account</h2>
-                    <p>Enter your FAN, confirm the OTP, then review the details from Fayda.</p>
+                    <p>Enter your FAN, confirm the OTP, complete the live face check, then review the details from Fayda.</p>
                 </div>
 
                 <p class="form-banner" id="formMessage" role="alert" hidden></p>
@@ -71,6 +74,26 @@ $csrf = csrf_token();
                     <button type="submit" class="register-button">Verify OTP</button>
                     <button type="button" class="text-button" id="backToFan">Use a different FAN</button>
                 </form>
+
+                <div id="faceCheck" hidden>
+                    <ol class="face-steps">
+                        <li data-step="position" class="is-active">1. Position</li>
+                        <li data-step="blink">2. Liveness</li>
+                        <li data-step="match">3. Verify</li>
+                    </ol>
+                    <div class="face-stage" id="faceStage">
+                        <video id="faceVideo" playsinline webkit-playsinline autoplay muted></video>
+                        <div class="face-oval" aria-hidden="true"></div>
+                        <div class="face-guide">
+                            <strong id="faceGuideTitle">Face verification</strong>
+                            <p id="faceStatus">We will guide you through a live camera check.</p>
+                        </div>
+                        <canvas id="faceCanvas" hidden></canvas>
+                    </div>
+                    <p class="field-hint">Follow the prompts. Keep your face inside the oval, then close your eyes and hold.</p>
+                    <button type="button" class="register-button" id="startFaceCheck" hidden>Start camera and verify face</button>
+                    <button type="button" class="text-button" id="retryFaceCheck" hidden>Try face check again</button>
+                </div>
 
                 <div id="profileReview" hidden>
                     <div class="profile-preview">

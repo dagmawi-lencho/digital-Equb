@@ -2,4 +2,9 @@ data/*.sqlite
 data/*.sqlite-*
 data/sessions/
 data/photos/
+data/equbs/
+data/branding/
+data/face-tmp/
 php.ini
+tools/**/node_modules/
+tools/face-match/

@@ -51,6 +51,42 @@ function is_valid_otp(string $otp): bool
     return (bool) preg_match('/^\d{6}$/', $otp);
 }
 
+function normalize_phone(?string $phone): string
+{
+    $digits = preg_replace('/\D+/', '', (string) $phone) ?? '';
+    if (str_starts_with($digits, '00251')) {
+        $digits = substr($digits, 2);
+    }
+    if (str_starts_with($digits, '251') && strlen($digits) === 12) {
+        return $digits;
+    }
+    if (str_starts_with($digits, '0') && strlen($digits) === 10) {
+        return '251' . substr($digits, 1);
+    }
+    if (strlen($digits) === 9 && in_array($digits[0], ['9', '7'], true)) {
+        return '251' . $digits;
+    }
+
+    return '';
+}
+
+function is_valid_login_phone(?string $phone): bool
+{
+    $normalized = normalize_phone($phone);
+
+    return $normalized !== '' && (str_starts_with($normalized, '2519') || str_starts_with($normalized, '2517'));
+}
+
+function mask_phone(?string $phone): string
+{
+    $normalized = normalize_phone($phone);
+    if ($normalized === '') {
+        return '—';
+    }
+
+    return substr($normalized, 0, 4) . '****' . substr($normalized, -4);
+}
+
 function format_fan(string $fan): string
 {
     $fan = normalize_fan($fan);
@@ -106,8 +142,8 @@ function current_member(): ?array
 function require_member(): array
 {
     $member = current_member();
-    if (!$member || $member['status'] !== 'active') {
-        header('Location: login.php');
+    if (!$member || $member['status'] !== 'active' || !empty($member['deleted_at'])) {
+        header('Location: /login.php');
         exit;
     }
 
@@ -117,9 +153,26 @@ function require_member(): array
 function require_admin(): void
 {
     if (empty($_SESSION['admin_id'])) {
-        header('Location: login.php');
+        header('Location: /admin/login.php');
         exit;
     }
+}
+
+function require_admin_api(): void
+{
+    if (empty($_SESSION['admin_id'])) {
+        json_response(['ok' => false, 'message' => 'Admin authentication required.'], 401);
+    }
+}
+
+function require_member_api(): array
+{
+    $member = current_member();
+    if (!$member || $member['status'] !== 'active' || !empty($member['deleted_at'])) {
+        json_response(['ok' => false, 'message' => 'Member authentication required.'], 401);
+    }
+
+    return $member;
 }
 
 function find_member_by_fan(string $fan): ?array
@@ -129,6 +182,42 @@ function find_member_by_fan(string $fan): ?array
     $member = $stmt->fetch();
 
     return $member ?: null;
+}
+
+function find_member_by_phone(string $phone): ?array
+{
+    $normalized = normalize_phone($phone);
+    if ($normalized === '') {
+        return null;
+    }
+
+    $matches = [];
+    foreach (db()->query('SELECT * FROM members WHERE deleted_at IS NULL') as $member) {
+        if (normalize_phone((string) ($member['phone'] ?? '')) === $normalized) {
+            $matches[] = $member;
+        }
+    }
+
+    return count($matches) === 1 ? $matches[0] : null;
+}
+
+function phone_is_registered(string $phone, ?int $exceptMemberId = null): bool
+{
+    $normalized = normalize_phone($phone);
+    if ($normalized === '') {
+        return false;
+    }
+
+    foreach (db()->query('SELECT id, phone FROM members WHERE deleted_at IS NULL') as $member) {
+        if ($exceptMemberId !== null && (int) $member['id'] === $exceptMemberId) {
+            continue;
+        }
+        if (normalize_phone((string) ($member['phone'] ?? '')) === $normalized) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 function save_member_photo(string $fan, ?string $photo): ?string

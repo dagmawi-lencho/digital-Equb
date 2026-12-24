@@ -1,5 +1,6 @@
 const csrf = document.querySelector('input[name="csrf"]')?.value || "";
 const fanForm = document.getElementById("fanForm");
+const phoneForm = document.getElementById("phoneForm");
 const otpForm = document.getElementById("otpForm");
 const banner = document.getElementById("formMessage");
 const profileReview = document.getElementById("profileReview");
@@ -21,6 +22,18 @@ function digits(value) {
     return (value || "").replace(/\D+/g, "");
 }
 
+function isValidLoginPhone(value) {
+    let digitsOnly = digits(value);
+    if (digitsOnly.startsWith("00251")) digitsOnly = digitsOnly.slice(2);
+    if (digitsOnly.startsWith("251") && digitsOnly.length === 12) {
+        return digitsOnly.startsWith("2519") || digitsOnly.startsWith("2517");
+    }
+    if (digitsOnly.startsWith("0") && digitsOnly.length === 10) {
+        return digitsOnly.startsWith("09") || digitsOnly.startsWith("07");
+    }
+    return digitsOnly.length === 9 && (digitsOnly.startsWith("9") || digitsOnly.startsWith("7"));
+}
+
 async function postJson(url, payload) {
     const response = await fetch(url, {
         method: "POST",
@@ -29,6 +42,41 @@ async function postJson(url, payload) {
     });
     const data = await response.json().catch(() => ({ ok: false, message: "Unexpected server response." }));
     return data;
+}
+
+function showOtpStep(form, message) {
+    form.hidden = true;
+    otpForm.hidden = false;
+    showBanner(message || "OTP sent.", "success");
+    document.getElementById("otp")?.focus();
+}
+
+if (phoneForm) {
+    phoneForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const phoneInput = document.getElementById("phone");
+        const phone = phoneInput.value.trim();
+
+        setError("phoneError", "");
+        showBanner("");
+
+        if (!isValidLoginPhone(phone)) {
+            setError("phoneError", "Enter a valid Ethiopian phone number.");
+            return;
+        }
+
+        const button = phoneForm.querySelector("button[type='submit']");
+        button.disabled = true;
+        const result = await postJson("api/otp-start.php", { csrf, phone, purpose: "login" });
+        button.disabled = false;
+
+        if (!result.ok) {
+            showBanner(result.message || "Could not send OTP.", "error");
+            return;
+        }
+
+        showOtpStep(phoneForm, result.message);
+    });
 }
 
 if (fanForm) {
@@ -63,10 +111,7 @@ if (fanForm) {
             return;
         }
 
-        fanForm.hidden = true;
-        otpForm.hidden = false;
-        showBanner(result.message || "OTP sent.", "success");
-        document.getElementById("otp")?.focus();
+        showOtpStep(fanForm, result.message);
     });
 }
 
@@ -97,6 +142,11 @@ if (otpForm) {
             return;
         }
 
+        if (result.profile && result.profile.needs_face_check && window.startRegistrationFaceCheck) {
+            window.startRegistrationFaceCheck(result.profile);
+            return;
+        }
+
         if (result.profile && profileReview) {
             otpForm.hidden = true;
             profileReview.hidden = false;
@@ -106,12 +156,19 @@ if (otpForm) {
     });
 }
 
-document.getElementById("backToFan")?.addEventListener("click", () => {
-    otpForm.hidden = true;
-    fanForm.hidden = false;
+function resetAuthForms() {
+    if (otpForm) otpForm.hidden = true;
+    if (fanForm) fanForm.hidden = false;
+    if (phoneForm) phoneForm.hidden = false;
     if (profileReview) profileReview.hidden = true;
+    const faceCheckPanel = document.getElementById("faceCheck");
+    if (faceCheckPanel) faceCheckPanel.hidden = true;
+    if (window.stopRegistrationFaceCamera) window.stopRegistrationFaceCamera();
     showBanner("");
-});
+}
+
+document.getElementById("backToFan")?.addEventListener("click", resetAuthForms);
+document.getElementById("backToPhone")?.addEventListener("click", resetAuthForms);
 
 document.getElementById("confirmRegister")?.addEventListener("click", async () => {
     const button = document.getElementById("confirmRegister");

@@ -2,71 +2,44 @@
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 require_admin();
 
-$message = '';
-$error = '';
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && csrf_check($_POST['csrf'] ?? null)) {
-    $base = trim((string) ($_POST['fayda_api_base'] ?? ''));
-    $key = trim((string) ($_POST['fayda_api_key'] ?? ''));
-    $demo = isset($_POST['demo_mode']) ? '1' : '0';
-    $newPassword = (string) ($_POST['new_password'] ?? '');
-
-    if ($base === '' || $key === '') {
-        $error = 'API base URL and API key are required.';
-    } else {
-        set_setting('fayda_api_base', $base);
-        set_setting('fayda_api_key', $key);
-        set_setting('demo_mode', $demo);
-
-        if ($newPassword !== '') {
-            if (strlen($newPassword) < 6) {
-                $error = 'Admin password must be at least 6 characters.';
-            } else {
-                $stmt = db()->prepare('UPDATE admins SET password_hash = ? WHERE id = ?');
-                $stmt->execute([password_hash($newPassword, PASSWORD_DEFAULT), (int) $_SESSION['admin_id']]);
+    $fields = ['system_name','system_description','support_email','support_phone','business_address','website_url','currency','timezone','language'];
+    foreach ($fields as $field) {
+        set_setting($field, trim((string) ($_POST[$field] ?? '')));
+    }
+    foreach (['logo' => 'system_logo', 'favicon' => 'system_favicon'] as $input => $settingKey) {
+        if (!empty($_FILES[$input]['tmp_name']) && is_uploaded_file($_FILES[$input]['tmp_name'])) {
+            $ext = strtolower(pathinfo((string) $_FILES[$input]['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'ico'], true)) {
+                $path = 'branding/' . $settingKey . '.' . $ext;
+                move_uploaded_file($_FILES[$input]['tmp_name'], dirname(__DIR__) . '/data/' . $path);
+                set_setting($settingKey, $path);
             }
         }
-
-        if ($error === '') {
-            $message = 'Settings saved.';
-        }
     }
+    audit_log('settings_updated', 'settings', null, 'General settings saved');
+    flash_set('success', 'General settings saved.');
+    redirect('settings.php');
 }
+
+dash_start('General Settings', 'admin', 'settings.php');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Settings | Digital Equb Admin</title>
-    <link rel="stylesheet" href="admin.css">
-</head>
-<body>
-    <?php include __DIR__ . '/nav.php'; ?>
-    <main class="admin-main">
-        <h1>Settings</h1>
-        <p class="muted">The Fayda API key stays on the server and is never sent to the browser pages.</p>
-        <?php if ($message): ?><p class="banner success"><?= h($message) ?></p><?php endif; ?>
-        <?php if ($error): ?><p class="banner error"><?= h($error) ?></p><?php endif; ?>
-
-        <form method="post" class="settings-form">
-            <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
-            <label for="fayda_api_base">Fayda API base URL</label>
-            <input type="url" id="fayda_api_base" name="fayda_api_base" value="<?= h(setting('fayda_api_base')) ?>" required>
-
-            <label for="fayda_api_key">Fayda API key</label>
-            <input type="text" id="fayda_api_key" name="fayda_api_key" value="<?= h(setting('fayda_api_key')) ?>" required>
-
-            <label class="check">
-                <input type="checkbox" name="demo_mode" <?= setting('demo_mode') === '1' ? 'checked' : '' ?>>
-                Demo mode for local testing. OTP is 123456. FAN 1111111111111111 is treated as under 18.
-            </label>
-
-            <label for="new_password">New admin password</label>
-            <input type="password" id="new_password" name="new_password" placeholder="Leave blank to keep current password">
-
-            <button type="submit">Save settings</button>
-        </form>
-    </main>
-</body>
-</html>
+<div class="page-head"><div><h1>General Settings</h1><p class="muted">System name and branding are used across the dashboards.</p></div></div>
+<form method="post" enctype="multipart/form-data" class="form-card">
+    <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
+    <div class="form-grid">
+        <div class="field"><label>System Name</label><input name="system_name" value="<?= h(setting('system_name')) ?>" required></div>
+        <div class="field"><label>Website URL</label><input name="website_url" value="<?= h(setting('website_url')) ?>"></div>
+        <div class="field full"><label>System Description</label><textarea name="system_description"><?= h(setting('system_description')) ?></textarea></div>
+        <div class="field"><label>System Logo</label><input type="file" name="logo" accept="image/*"></div>
+        <div class="field"><label>Favicon</label><input type="file" name="favicon" accept="image/*,.ico"></div>
+        <div class="field"><label>Support Email</label><input type="email" name="support_email" value="<?= h(setting('support_email')) ?>"></div>
+        <div class="field"><label>Support Phone</label><input name="support_phone" value="<?= h(setting('support_phone')) ?>"></div>
+        <div class="field full"><label>Business Address</label><input name="business_address" value="<?= h(setting('business_address')) ?>"></div>
+        <div class="field"><label>Default Currency</label><input name="currency" value="<?= h(setting('currency')) ?>"></div>
+        <div class="field"><label>Default Timezone</label><input name="timezone" value="<?= h(setting('timezone')) ?>"></div>
+        <div class="field"><label>System Language</label><input name="language" value="<?= h(setting('language')) ?>"></div>
+    </div>
+    <p><button class="btn" type="submit">Save settings</button></p>
+</form>
+<?php dash_end(); ?>
