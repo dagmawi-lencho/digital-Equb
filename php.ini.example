@@ -1,0 +1,12 @@
+; Copy this file to php.ini and set extension_dir to your PHP ext folder.
+extension_dir = "C:\path\to\php\ext"
+extension=openssl
+extension=curl
+extension=pdo_sqlite
+extension=sqlite3
+extension=mbstring
+extension=fileinfo
+session.save_path = "data/sessions"
+date.timezone = Africa/Addis_Ababa
+curl.cainfo = "cacert.pem"
+openssl.cafile = "cacert.pem"

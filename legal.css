@@ -1,0 +1,66 @@
+body {
+    background: #f4f8f6;
+    font-family: "Plus Jakarta Sans", Arial, sans-serif;
+}
+
+.legal {
+    max-width: 820px;
+    margin: 40px auto;
+    padding: 40px 6%;
+    background: #ffffff;
+    border: 1px solid #d3e2da;
+    border-radius: 20px;
+    box-shadow: 0 18px 40px rgba(6, 46, 35, 0.08);
+}
+
+.legal h1 {
+    color: #062e23;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.legal section {
+    padding: 0;
+    margin-bottom: 28px;
+}
+
+.legal h2 {
+    color: #0a4d3b;
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.legal p,
+.legal li {
+    color: #5b6f66;
+}
+
+.legal ul {
+    padding-left: 22px;
+}
+
+.updated {
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 14px;
+    color: #5b6f66;
+}
+
+.navbar {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.footer {
+    padding-top: 28px;
+}
+
+.footer-bottom {
+    border-top: none;
+}
+
+.footer-bottom a {
+    color: #ffffff;
+    font-size: 14px;
+}
