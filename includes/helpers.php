@@ -51,6 +51,11 @@ function is_valid_otp(string $otp): bool
     return (bool) preg_match('/^\d{6}$/', $otp);
 }
 
+function is_valid_login_otp(string $otp): bool
+{
+    return (bool) preg_match('/^\d{4,6}$/', $otp);
+}
+
 function normalize_phone(?string $phone): string
 {
     $digits = preg_replace('/\D+/', '', (string) $phone) ?? '';

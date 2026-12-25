@@ -122,8 +122,9 @@ if (otpForm) {
         setError("otpError", "");
         showBanner("");
 
-        if (otp.length !== 6) {
-            setError("otpError", "Enter the 6-digit OTP.");
+        const loginOtp = Boolean(phoneForm);
+        if (loginOtp ? (otp.length < 4 || otp.length > 6) : otp.length !== 6) {
+            setError("otpError", loginOtp ? "Enter the OTP sent to your phone." : "Enter the 6-digit OTP.");
             return;
         }
 

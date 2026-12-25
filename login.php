@@ -17,7 +17,7 @@ $csrf = csrf_token();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <script src="fayda-auth.js" defer></script>
+    <script src="fayda-auth.js?v=20261225c" defer></script>
 </head>
 <body class="auth-body">
     <main class="login-page">
@@ -57,7 +57,7 @@ $csrf = csrf_token();
             <form id="otpForm" hidden novalidate>
                 <div class="input-group">
                     <label for="otp">OTP code</label>
-                    <input type="text" id="otp" name="otp" placeholder="6-digit code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
+                    <input type="text" id="otp" name="otp" placeholder="OTP code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required>
                     <span class="field-error" id="otpError"></span>
                 </div>
                 <button type="submit">Verify and log in</button>

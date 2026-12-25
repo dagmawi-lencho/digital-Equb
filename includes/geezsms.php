@@ -86,7 +86,7 @@ function geezsms_parse_response($body, int $status, string $error = ''): array
     }
 
     $ok = $status >= 200 && $status < 300;
-    if (isset($json['error']) && $json['error'] === true) {
+    if (!empty($json['error'])) {
         $ok = false;
     }
     if (isset($json['status']) && $json['status'] === false) {
@@ -186,19 +186,87 @@ function geezsms_send(?int $memberId, ?string $phone, string $message, string $e
 
     $result = geezsms_request('/sms/send', $fields);
     $ok = !empty($result['_ok']) && (($result['error'] ?? false) !== true) && (($result['status'] ?? true) !== false);
+    $detail = trim((string) ($result['message'] ?? $result['msg'] ?? $result['log'] ?? ''));
     geezsms_log(
         $memberId,
         $normalized,
         $event,
         $message,
         $ok ? 'sent' : 'failed',
-        (string) ($result['message'] ?? $result['msg'] ?? $result['log'] ?? '')
+        $detail
     );
 
     return [
         'ok' => $ok,
-        'message' => $ok ? 'SMS sent.' : (string) ($result['message'] ?? 'Could not send SMS.'),
+        'message' => $ok ? 'SMS sent.' : geezsms_public_error($detail),
         'response' => $result,
+    ];
+}
+
+function geezsms_public_error(string $detail): string
+{
+    $detail = trim($detail);
+    if ($detail === '') {
+        return 'Could not send SMS.';
+    }
+    if (stripos($detail, 'verification code') !== false || stripos($detail, 'required context') !== false) {
+        return 'Could not send the login OTP. Try again.';
+    }
+
+    return preg_replace('/\b\d{4,}\b/', '****', $detail) ?: 'Could not send SMS.';
+}
+
+function geezsms_otp_code_from_response(array $result): string
+{
+    $candidates = [
+        $result['code'] ?? '',
+        is_array($result['data'] ?? null) ? ($result['data']['code'] ?? '') : '',
+    ];
+    foreach ($candidates as $candidate) {
+        $digits = preg_replace('/\D+/', '', (string) $candidate) ?? '';
+        if (preg_match('/^\d{4,6}$/', $digits)) {
+            return $digits;
+        }
+    }
+
+    return '';
+}
+
+function geezsms_send_otp(?int $memberId, ?string $phone): array
+{
+    $normalized = geezsms_normalize_phone($phone);
+    if (!geezsms_enabled('auth')) {
+        geezsms_log($memberId, $normalized !== '' ? $normalized : (string) $phone, 'login_otp', 'Login OTP', 'skipped', 'SMS is off or GeezSMS token is missing.');
+        return ['ok' => false, 'message' => 'SMS is off or GeezSMS token is missing.'];
+    }
+    if ($normalized === '' || !(str_starts_with($normalized, '2519') || str_starts_with($normalized, '2517'))) {
+        geezsms_log($memberId, (string) $phone, 'login_otp', 'Login OTP', 'failed', 'Member phone number is missing or invalid.');
+        return ['ok' => false, 'message' => 'Member phone number is missing or invalid.'];
+    }
+
+    $fields = ['phone' => $normalized];
+    $shortcode = geezsms_shortcode_id();
+    if ($shortcode !== '') {
+        $fields['shortcode_id'] = $shortcode;
+    }
+
+    $result = geezsms_request('/sms/otp', $fields);
+    $code = geezsms_otp_code_from_response($result);
+    $ok = !empty($result['_ok']) && empty($result['error']) && $code !== '';
+    $detail = trim((string) ($result['msg'] ?? $result['message'] ?? $result['log'] ?? ''));
+    geezsms_log(
+        $memberId,
+        $normalized,
+        'login_otp',
+        'Login OTP',
+        $ok ? 'sent' : 'failed',
+        $ok ? 'GeezSMS OTP sent.' : ($detail !== '' ? $detail : 'GeezSMS OTP request failed.')
+    );
+
+    return [
+        'ok' => $ok,
+        'code' => $ok ? $code : '',
+        'message' => $ok ? 'OTP sent to your phone.' : 'Could not send the login OTP. Try again.',
     ];
 }
 
@@ -228,16 +296,11 @@ function login_otp_start(array $member): array
         $otp = '123456';
         $sent = ['ok' => true, 'message' => 'Demo OTP sent. Use 123456.'];
     } else {
-        $sent = geezsms_send(
-            (int) $member['id'],
-            $phone,
-            'Your Digital Equb login code is ' . $otp . '. It expires in 5 minutes.',
-            'login_otp',
-            'auth'
-        );
-        if (empty($sent['ok'])) {
-            return ['ok' => false, 'message' => $sent['message'] ?? 'Could not send the login OTP.'];
+        $sent = geezsms_send_otp((int) $member['id'], $phone);
+        if (empty($sent['ok']) || empty($sent['code'])) {
+            return ['ok' => false, 'message' => 'Could not send the login OTP. Try again.'];
         }
+        $otp = (string) $sent['code'];
         $sent['message'] = 'OTP sent to your phone.';
     }
 

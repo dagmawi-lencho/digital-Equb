@@ -19,7 +19,11 @@ if (!$flow || empty($flow['purpose'])) {
     json_response(['ok' => false, 'message' => 'Start again from the login or registration page.'], 400);
 }
 
-if (!is_valid_otp($otp)) {
+if (($flow['purpose'] ?? '') === 'login') {
+    if (!is_valid_login_otp($otp)) {
+        json_response(['ok' => false, 'message' => 'Enter the OTP sent to your phone.'], 422);
+    }
+} elseif (!is_valid_otp($otp)) {
     json_response(['ok' => false, 'message' => 'Enter the 6-digit OTP.'], 422);
 }
 
