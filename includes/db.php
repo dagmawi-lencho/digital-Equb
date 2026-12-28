@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 declare(strict_types=1);
 
 function db(): PDO
@@ -20,6 +21,7 @@ function db(): PDO
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
     $pdo->exec('PRAGMA foreign_keys = ON');
+    $pdo->exec('PRAGMA busy_timeout = 5000');
 
     return $pdo;
 }
@@ -211,11 +213,29 @@ function db_init(): void
     db_add_column('members', 'face_verified_at', 'TEXT');
     db_add_column('members', 'face_match_score', 'TEXT');
     db_add_column('members', 'password_hash', 'TEXT');
+    db_add_column('members', 'payout_method', 'TEXT');
+    db_add_column('members', 'payout_account', 'TEXT');
+    db_add_column('members', 'payout_holder', 'TEXT');
+    db_add_column('members', 'payout_saved_at', 'TEXT');
+    db_add_column('members', 'celebration_seen_draw_id', 'INTEGER NOT NULL DEFAULT 0');
+    db_add_column('equb_draws', 'claimed_at', 'TEXT');
+    db_add_column('equbs', 'opened_with_joined', 'INTEGER NOT NULL DEFAULT 0');
     db_add_column('admins', 'last_login_at', 'TEXT');
     db_add_column('equbs', 'late_fee_type', "TEXT NOT NULL DEFAULT 'fixed'");
     db_add_column('equbs', 'late_fee_value', 'INTEGER NOT NULL DEFAULT 0');
     db_add_column('equbs', 'commission_type', "TEXT NOT NULL DEFAULT 'fixed'");
     db_add_column('equbs', 'commission_value', 'INTEGER NOT NULL DEFAULT 0');
+    db_add_column('equbs', 'is_public', 'INTEGER NOT NULL DEFAULT 1');
+    db_add_column('equbs', 'description', 'TEXT');
+    db_add_column('equbs', 'image_path', 'TEXT');
+    db_add_column('equbs', 'category', 'TEXT');
+    db_add_column('equbs', 'max_members', 'INTEGER');
+    db_add_column('equbs', 'payout_date', 'TEXT');
+    db_add_column('members', 'member_code', 'TEXT');
+    db_add_column('equbs', 'equb_code', 'TEXT');
+    backfill_public_codes();
+    $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_members_member_code ON members(member_code)');
+    $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_equbs_equb_code ON equbs(equb_code)');
 
     $pdo->exec("UPDATE members SET fayda_verified_at = created_at WHERE fayda_verified_at IS NULL AND photo_path IS NOT NULL AND photo_path != ''");
 

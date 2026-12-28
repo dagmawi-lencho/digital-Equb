@@ -2,6 +2,11 @@
 
 Digital Equb is a local PHP and SQLite platform for Fayda-based member registration, Super Admin operations, and member dashboards.
 
+**Team:** Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
+
+Lecture notes: `docs/LECTURE.md`  
+Lecture slides: `docs/lecture.html`
+
 ## Run locally
 
 1. Copy `php.ini.example` to `php.ini` and set `extension_dir` to your PHP `ext` folder.

@@ -1,3 +1,4 @@
+/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi */
 const header = document.getElementById("siteHeader");
 const toggle = document.querySelector(".nav-toggle");
 const panel = document.getElementById("siteNav");

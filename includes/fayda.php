@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 declare(strict_types=1);
 
 function fayda_request(string $path, array $payload): array
@@ -110,11 +111,25 @@ function fayda_session_id(array $response): string
     return is_string($id) || is_numeric($id) ? (string) $id : '';
 }
 
+function fayda_public_message(string $message, string $fallback): string
+{
+    $message = trim($message);
+    if ($message === '') {
+        return $fallback;
+    }
+
+    if (preg_match('#/api/v\d+/|proceed to /api|dispatched to the registered phone#i', $message)) {
+        return $fallback;
+    }
+
+    return $message;
+}
+
 function fayda_error_message(array $response, string $fallback): string
 {
     $message = fayda_value($response, ['message', 'error', 'errorMessage', 'detail']);
     if (is_string($message) && $message !== '') {
-        return $message;
+        return fayda_public_message($message, $fallback);
     }
 
     return $fallback;
@@ -197,7 +212,7 @@ function fayda_start_session(string $fan): array
     return [
         'ok' => true,
         'session_id' => $sessionId,
-        'message' => fayda_error_message($response, 'OTP sent to the phone linked with this Fayda number.'),
+        'message' => 'OTP sent.',
     ];
 }
 

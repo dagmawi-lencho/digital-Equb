@@ -1,6 +1,39 @@
+/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi */
 body {
     background: #f4f8f6;
     font-family: "Plus Jakarta Sans", Arial, sans-serif;
+}
+
+html[lang="am"] body {
+    font-family: "Noto Sans Ethiopic", "Plus Jakarta Sans", Arial, sans-serif;
+}
+
+.navbar .auth-lang {
+    margin-left: auto;
+}
+
+.legal-page .lang-switch,
+.navbar .lang-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.navbar .lang-link {
+    color: #062e23;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 999px;
+    border: 1px solid #d3e2da;
+    background: #ffffff;
+}
+
+.navbar .lang-link.is-active {
+    background: #0a4d3b;
+    color: #ffffff;
+    border-color: #0a4d3b;
 }
 
 .legal {

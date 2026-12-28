@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 declare(strict_types=1);
 
 function face_match_threshold(): float

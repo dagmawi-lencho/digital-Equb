@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 $member = require_member();
 $q = trim((string) ($_GET['q'] ?? ''));
@@ -24,30 +25,30 @@ $equbs = db()->prepare('SELECT e.id, e.name FROM equb_members em JOIN equbs e ON
 $equbs->execute([(int) $member['id']]);
 $equbs = $equbs->fetchAll();
 
-dash_start('Transactions', 'user', 'transactions.php');
+dash_start(t('Transactions'), 'user', 'transactions.php');
 ?>
-<div class="page-head"><div><h1>My Transactions</h1><p class="muted">You can view only your own financial records.</p></div></div>
+<div class="page-head"><div><h1><?= th('My Transactions') ?></h1><p class="muted"><?= th('You can view only your own financial records.') ?></p></div></div>
 <form method="get" class="filters">
-    <input type="search" name="q" value="<?= h($q) ?>" placeholder="Search ID or reference">
+    <input type="search" name="q" value="<?= h($q) ?>" placeholder="<?= th('Search ID or reference') ?>">
     <input type="date" name="from" value="<?= h($from) ?>">
     <input type="date" name="to" value="<?= h($to) ?>">
-    <select name="equb_id"><option value="">All Equbs</option><?php foreach ($equbs as $equb): ?><option value="<?= (int) $equb['id'] ?>" <?= $equbId === (int) $equb['id'] ? 'selected' : '' ?>><?= h($equb['name']) ?></option><?php endforeach; ?></select>
-    <select name="type"><option value="">All types</option><?php foreach (['contribution','payout','refund','deposit','withdrawal','fee','adjustment'] as $item): ?><option value="<?= $item ?>" <?= $type === $item ? 'selected' : '' ?>><?= ucfirst($item) ?></option><?php endforeach; ?></select>
-    <button class="btn" type="submit">Filter</button>
+    <select name="equb_id"><option value=""><?= th('All Equbs') ?></option><?php foreach ($equbs as $equb): ?><option value="<?= (int) $equb['id'] ?>" <?= $equbId === (int) $equb['id'] ? 'selected' : '' ?>><?= h($equb['name']) ?></option><?php endforeach; ?></select>
+    <select name="type"><option value=""><?= th('All types') ?></option><?php foreach (['contribution','payout','refund','deposit','withdrawal','fee','adjustment'] as $item): ?><option value="<?= $item ?>" <?= $type === $item ? 'selected' : '' ?>><?= h(t_status($item)) ?></option><?php endforeach; ?></select>
+    <button class="btn" type="submit"><?= th('Filter') ?></button>
 </form>
-<?php if (!$rows): ?><div class="empty-card">No transactions found.</div><?php endif; ?>
+<?php if (!$rows): ?><div class="empty-card"><?= th('No transactions found.') ?></div><?php endif; ?>
 <div class="txn-list">
     <?php foreach ($rows as $txn): ?>
         <article class="txn-card">
             <div>
                 <strong><?= h($txn['equb_name'] ?: $txn['txn_code']) ?></strong>
-                <span class="muted"><?= h($txn['txn_code']) ?> · <?= h(ucfirst((string) $txn['type'])) ?> · <?= h(ui_date($txn['created_at'])) ?></span>
+                <span class="muted"><?= h($txn['txn_code']) ?> · <?= h(t_status($txn['type'])) ?> · <?= h(ui_date($txn['created_at'])) ?></span>
             </div>
             <div class="txn-card-side">
                 <strong><?= h(money_format_minor((int) $txn['amount'])) ?></strong>
-                <span class="badge <?= h($txn['status']) ?>"><?= h($txn['status']) ?></span>
+                <span class="badge <?= h($txn['status']) ?>"><?= h(t_status($txn['status'])) ?></span>
             </div>
-            <a class="btn secondary btn-sm" href="transaction.php?id=<?= (int) $txn['id'] ?>">View receipt</a>
+            <a class="btn secondary btn-sm" href="transaction.php?id=<?= h(txn_public_id($txn)) ?>"><?= th('View receipt') ?></a>
         </article>
     <?php endforeach; ?>
 </div>

@@ -1,3 +1,4 @@
+/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi */
 :root {
     --green-950: #041f18;
     --green-900: #062e23;
@@ -19,6 +20,10 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+}
+
+html[lang="am"] body.auth-body {
+    font-family: "Noto Sans Ethiopic", "Plus Jakarta Sans", "Segoe UI", sans-serif;
 }
 
 body.auth-body {
@@ -149,11 +154,45 @@ a:hover {
     margin-bottom: 18px;
 }
 
+.auth-lang {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 12px;
+}
+
+.auth-body .lang-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.auth-body .lang-link {
+    color: var(--green-900);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--sage-200);
+}
+
+.auth-body .lang-link.is-active,
+.auth-body .lang-link:hover {
+    background: var(--sage-100);
+    color: var(--green-900);
+    text-decoration: none;
+}
+
 .welcome,
 .form form,
 .register-card,
 .register-welcome {
     width: 100%;
+}
+
+.register-card {
+    display: flex;
+    flex-direction: column;
 }
 
 .form .welcome,
@@ -510,13 +549,19 @@ a:hover {
     background: #041f18;
 }
 
-.face-stage video {
+.face-stage video,
+.face-stage img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     transform: scaleX(-1);
     background: #041f18;
+}
+
+.face-stage img[hidden],
+.face-stage video[hidden] {
+    display: none;
 }
 
 .face-oval {
@@ -625,6 +670,10 @@ body.face-check-active .register-switch {
     font-weight: 700;
     color: var(--muted);
     min-width: 52px;
+}
+
+.form button[disabled] {
+    opacity: 0.7;
 }
 
 @media (max-width: 860px) {

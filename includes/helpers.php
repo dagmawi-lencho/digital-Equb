@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 declare(strict_types=1);
 
 function h(?string $value): string
@@ -16,9 +17,12 @@ function json_input(): array
 
 function json_response(array $payload, int $status = 200): void
 {
+    if (isset($payload['message']) && is_string($payload['message']) && function_exists('t')) {
+        $payload['message'] = t($payload['message']);
+    }
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($payload);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit;
 }
 
@@ -53,7 +57,7 @@ function is_valid_otp(string $otp): bool
 
 function is_valid_login_otp(string $otp): bool
 {
-    return (bool) preg_match('/^\d{4,6}$/', $otp);
+    return (bool) preg_match('/^\d{6}$/', $otp);
 }
 
 function normalize_phone(?string $phone): string
@@ -133,7 +137,7 @@ function age_from_dob(?string $dob): ?int
 
 function current_member(): ?array
 {
-    if (empty($_SESSION['member_id'])) {
+    if (!empty($_SESSION['admin_id']) || empty($_SESSION['member_id'])) {
         return null;
     }
 
@@ -146,6 +150,7 @@ function current_member(): ?array
 
 function require_member(): array
 {
+    session_enforce_single_account();
     $member = current_member();
     if (!$member || $member['status'] !== 'active' || !empty($member['deleted_at'])) {
         header('Location: /login.php');
@@ -157,7 +162,8 @@ function require_member(): array
 
 function require_admin(): void
 {
-    if (empty($_SESSION['admin_id'])) {
+    session_enforce_single_account();
+    if (empty($_SESSION['admin_id']) || !empty($_SESSION['member_id'])) {
         header('Location: /admin/login.php');
         exit;
     }
@@ -165,13 +171,15 @@ function require_admin(): void
 
 function require_admin_api(): void
 {
-    if (empty($_SESSION['admin_id'])) {
+    session_enforce_single_account();
+    if (empty($_SESSION['admin_id']) || !empty($_SESSION['member_id'])) {
         json_response(['ok' => false, 'message' => 'Admin authentication required.'], 401);
     }
 }
 
 function require_member_api(): array
 {
+    session_enforce_single_account();
     $member = current_member();
     if (!$member || $member['status'] !== 'active' || !empty($member['deleted_at'])) {
         json_response(['ok' => false, 'message' => 'Member authentication required.'], 401);

@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 declare(strict_types=1);
 
 function geezsms_token(): string
@@ -191,7 +192,7 @@ function geezsms_send(?int $memberId, ?string $phone, string $message, string $e
         $memberId,
         $normalized,
         $event,
-        $message,
+        $event === 'login_otp' ? 'Login OTP' : $message,
         $ok ? 'sent' : 'failed',
         $detail
     );
@@ -214,6 +215,13 @@ function geezsms_public_error(string $detail): string
     }
 
     return preg_replace('/\b\d{4,}\b/', '****', $detail) ?: 'Could not send SMS.';
+}
+
+function geezsms_otp_message(string $otp): string
+{
+    $otp = preg_replace('/\D+/', '', $otp) ?? '';
+
+    return 'Your Yegna Hub verification code for Digital Equb login is ' . $otp . '. Please use this code to verify. If you did not request this, please ignore this message.';
 }
 
 function geezsms_otp_code_from_response(array $result): string
@@ -296,11 +304,16 @@ function login_otp_start(array $member): array
         $otp = '123456';
         $sent = ['ok' => true, 'message' => 'Demo OTP sent. Use 123456.'];
     } else {
-        $sent = geezsms_send_otp((int) $member['id'], $phone);
-        if (empty($sent['ok']) || empty($sent['code'])) {
+        $sent = geezsms_send(
+            (int) $member['id'],
+            $phone,
+            geezsms_otp_message($otp),
+            'login_otp',
+            'auth'
+        );
+        if (empty($sent['ok'])) {
             return ['ok' => false, 'message' => 'Could not send the login OTP. Try again.'];
         }
-        $otp = (string) $sent['code'];
         $sent['message'] = 'OTP sent to your phone.';
     }
 
@@ -484,24 +497,50 @@ function equb_draw_winner(array $equb): array
         throw new RuntimeException('Draw a winner only after the Equb is active.');
     }
 
-    $stmt = db()->prepare("
-        SELECT m.id, m.full_name, m.phone
-        FROM equb_members em
-        JOIN members m ON m.id = em.member_id
-        WHERE em.equb_id = ?
-          AND m.deleted_at IS NULL
-          AND m.id NOT IN (SELECT member_id FROM equb_draws WHERE equb_id = ?)
-        ORDER BY em.id
-    ");
-    $stmt->execute([(int) $equb['id'], (int) $equb['id']]);
-    $eligible = $stmt->fetchAll();
-    if (!$eligible) {
-        throw new RuntimeException('Every member in this Equb has already been drawn.');
-    }
+    db()->exec('BEGIN IMMEDIATE');
+    try {
+        $completedDraws = count(equb_draws_for((int) $equb['id']));
+        if (!equb_payout_draw_open($equb, $completedDraws)) {
+            $draws = equb_draws_for((int) $equb['id']);
+            $latest = $draws ? $draws[array_key_last($draws)] : null;
+            if ($latest && substr((string) $latest['drawn_at'], 0, 10) === date('Y-m-d')) {
+                db()->exec('COMMIT');
+                return [
+                    'id' => (int) $latest['member_id'],
+                    'full_name' => (string) $latest['full_name'],
+                    'phone' => '',
+                    'already_drawn' => true,
+                ];
+            }
+            throw new RuntimeException(equb_draw_lock_reason($equb, $completedDraws));
+        }
 
-    $winner = $eligible[random_int(0, count($eligible) - 1)];
-    db()->prepare('INSERT INTO equb_draws (equb_id, member_id, drawn_at, drawn_by) VALUES (?, ?, ?, ?)')
-        ->execute([(int) $equb['id'], (int) $winner['id'], date('c'), 'admin:' . (int) ($_SESSION['admin_id'] ?? 0)]);
+        $stmt = db()->prepare("
+            SELECT m.id, m.full_name, m.phone
+            FROM equb_members em
+            JOIN members m ON m.id = em.member_id
+            WHERE em.equb_id = ?
+              AND m.deleted_at IS NULL
+              AND m.id NOT IN (SELECT member_id FROM equb_draws WHERE equb_id = ?)
+            ORDER BY em.id
+        ");
+        $stmt->execute([(int) $equb['id'], (int) $equb['id']]);
+        $eligible = $stmt->fetchAll();
+        if (!$eligible) {
+            throw new RuntimeException('Every member in this Equb has already been drawn.');
+        }
+
+        $winner = $eligible[random_int(0, count($eligible) - 1)];
+        $drawnBy = !empty($_SESSION['admin_id'])
+            ? 'admin:' . (int) $_SESSION['admin_id']
+            : 'auto';
+        db()->prepare('INSERT INTO equb_draws (equb_id, member_id, drawn_at, drawn_by) VALUES (?, ?, ?, ?)')
+            ->execute([(int) $equb['id'], (int) $winner['id'], date('c'), $drawnBy]);
+        db()->exec('COMMIT');
+    } catch (Throwable $e) {
+        db()->exec('ROLLBACK');
+        throw $e;
+    }
 
     sms_run(function () use ($equb, $winner): void {
         geezsms_send(

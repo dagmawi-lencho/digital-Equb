@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
@@ -41,10 +42,11 @@ if (phone_is_registered((string) $profile['phone'])) {
 $photoPath = save_member_photo($profile['fan'], $profile['photo'] ?? '');
 
 $stmt = db()->prepare('
-    INSERT INTO members (fan, full_name, full_name_am, phone, address, dob, gender, photo_path, status, created_at, last_login_at, face_verified_at, face_match_score)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO members (member_code, fan, full_name, full_name_am, phone, address, dob, gender, photo_path, status, created_at, last_login_at, face_verified_at, face_match_score)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ');
 $stmt->execute([
+    next_member_code(),
     $profile['fan'],
     $profile['full_name'],
     $profile['full_name_am'],

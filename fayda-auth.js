@@ -1,3 +1,4 @@
+/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi */
 const csrf = document.querySelector('input[name="csrf"]')?.value || "";
 const fanForm = document.getElementById("fanForm");
 const phoneForm = document.getElementById("phoneForm");
@@ -5,10 +6,31 @@ const otpForm = document.getElementById("otpForm");
 const banner = document.getElementById("formMessage");
 const profileReview = document.getElementById("profileReview");
 
+function i18n(text, replace) {
+    let out = (window.I18N && window.I18N[text]) || text;
+    if (replace) {
+        Object.keys(replace).forEach((key) => {
+            out = out.replace("{" + key + "}", String(replace[key]));
+        });
+    }
+    return out;
+}
+
+function publicAuthMessage(message, fallback) {
+    const text = String(message || "").trim();
+    if (!text) return fallback || "";
+    if (/\/api\/v\d+\//i.test(text) || /proceed to \/api/i.test(text) || /dispatched to the registered phone/i.test(text)) {
+        return fallback || "";
+    }
+    return text;
+}
+
 function showBanner(message, type) {
     if (!banner) return;
-    banner.hidden = !message;
-    banner.textContent = message || "";
+    const raw = String(message || "").trim();
+    const safe = raw ? publicAuthMessage(raw, type === "error" ? i18n("Could not send OTP.") : i18n("OTP sent.")) : "";
+    banner.hidden = !safe;
+    banner.textContent = safe;
     banner.classList.toggle("is-error", type === "error");
     banner.classList.toggle("is-success", type === "success");
 }
@@ -40,14 +62,14 @@ async function postJson(url, payload) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
     });
-    const data = await response.json().catch(() => ({ ok: false, message: "Unexpected server response." }));
+    const data = await response.json().catch(() => ({ ok: false, message: i18n("Unexpected server response.") }));
     return data;
 }
 
 function showOtpStep(form, message) {
     form.hidden = true;
     otpForm.hidden = false;
-    showBanner(message || "OTP sent.", "success");
+    showBanner(message || i18n("OTP sent."), "success");
     document.getElementById("otp")?.focus();
 }
 
@@ -61,7 +83,7 @@ if (phoneForm) {
         showBanner("");
 
         if (!isValidLoginPhone(phone)) {
-            setError("phoneError", "Enter a valid Ethiopian phone number.");
+            setError("phoneError", i18n("Enter a valid Ethiopian phone number."));
             return;
         }
 
@@ -71,13 +93,47 @@ if (phoneForm) {
         button.disabled = false;
 
         if (!result.ok) {
-            showBanner(result.message || "Could not send OTP.", "error");
+            showBanner(result.message || i18n("Could not send OTP."), "error");
             return;
         }
 
         showOtpStep(phoneForm, result.message);
+        startResendCountdown();
     });
 }
+
+function startResendCountdown() {
+    const button = document.getElementById("resendOtp");
+    if (!button) return;
+    let left = 30;
+    button.disabled = true;
+    button.textContent = i18n("Resend OTP in {seconds}s", { seconds: left });
+    const timer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+            clearInterval(timer);
+            button.disabled = false;
+            button.textContent = i18n("Resend OTP");
+            return;
+        }
+        button.textContent = i18n("Resend OTP in {seconds}s", { seconds: left });
+    }, 1000);
+}
+
+document.getElementById("resendOtp")?.addEventListener("click", async () => {
+    const phone = document.getElementById("phone")?.value.trim() || "";
+    const button = document.getElementById("resendOtp");
+    if (!phoneForm || !button) return;
+    button.disabled = true;
+    const result = await postJson("api/otp-start.php", { csrf, phone, purpose: "login" });
+    if (!result.ok) {
+        button.disabled = false;
+        showBanner(result.message || i18n("Could not resend OTP."), "error");
+        return;
+    }
+    showBanner(result.message || i18n("OTP sent."), "success");
+    startResendCountdown();
+});
 
 if (fanForm) {
     fanForm.addEventListener("submit", async (event) => {
@@ -92,12 +148,12 @@ if (fanForm) {
         showBanner("");
 
         if (fan.length !== 16) {
-            setError("fanError", "Enter your 16-digit Fayda FAN.");
+            setError("fanError", i18n("Enter your 16-digit Fayda FAN."));
             return;
         }
 
         if (purpose === "register" && terms && !terms.checked) {
-            setError("termsError", "Please agree to the Terms and Privacy Policy.");
+            setError("termsError", i18n("Please agree to the Terms and Privacy Policy."));
             return;
         }
 
@@ -107,7 +163,7 @@ if (fanForm) {
         button.disabled = false;
 
         if (!result.ok) {
-            showBanner(result.message || "Could not send OTP.", "error");
+            showBanner(result.message || i18n("Could not send OTP."), "error");
             return;
         }
 
@@ -122,9 +178,8 @@ if (otpForm) {
         setError("otpError", "");
         showBanner("");
 
-        const loginOtp = Boolean(phoneForm);
-        if (loginOtp ? (otp.length < 4 || otp.length > 6) : otp.length !== 6) {
-            setError("otpError", loginOtp ? "Enter the OTP sent to your phone." : "Enter the 6-digit OTP.");
+        if (otp.length !== 6) {
+            setError("otpError", i18n("Enter the 6-digit OTP."));
             return;
         }
 
@@ -134,11 +189,12 @@ if (otpForm) {
         button.disabled = false;
 
         if (!result.ok) {
-            showBanner(result.message || "OTP verification failed.", "error");
+            showBanner(result.message || i18n("OTP verification failed."), "error");
             return;
         }
 
         if (result.redirect) {
+            window.digitalequbMarkSession?.("member");
             window.location.href = result.redirect;
             return;
         }
@@ -152,7 +208,7 @@ if (otpForm) {
             otpForm.hidden = true;
             profileReview.hidden = false;
             fillProfile(result.profile);
-            showBanner("Review your Fayda details, then confirm.", "success");
+            showBanner(i18n("Review your Fayda details, then confirm."), "success");
         }
     });
 }
@@ -178,10 +234,11 @@ document.getElementById("confirmRegister")?.addEventListener("click", async () =
     button.disabled = false;
 
     if (!result.ok) {
-        showBanner(result.message || "Could not create the account.", "error");
+        showBanner(result.message || i18n("Could not create the account."), "error");
         return;
     }
 
+    window.digitalequbMarkSession?.("member");
     window.location.href = result.redirect || "member.php";
 });
 
@@ -189,11 +246,11 @@ function fillProfile(profile) {
     document.getElementById("profileName").textContent = profile.full_name || "";
     document.getElementById("profileNameAm").textContent = profile.full_name_am || "";
     document.getElementById("profileFan").textContent = profile.fan || "";
-    document.getElementById("profilePhone").textContent = profile.phone || "Not provided";
-    document.getElementById("profileAddress").textContent = profile.address || "Not provided";
-    document.getElementById("profileDob").textContent = profile.dob || "Not provided";
-    document.getElementById("profileAge").textContent = profile.age ?? "Not provided";
-    document.getElementById("profileGender").textContent = profile.gender || "Not provided";
+    document.getElementById("profilePhone").textContent = profile.phone || i18n("Not provided");
+    document.getElementById("profileAddress").textContent = profile.address || i18n("Not provided");
+    document.getElementById("profileDob").textContent = profile.dob || i18n("Not provided");
+    document.getElementById("profileAge").textContent = profile.age ?? i18n("Not provided");
+    document.getElementById("profileGender").textContent = profile.gender || i18n("Not provided");
 
     const photo = document.getElementById("profilePhoto");
     if (profile.photo) {

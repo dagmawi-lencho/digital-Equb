@@ -1,0 +1,177 @@
+<!-- Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Equb Lecture</title>
+    <style>
+        :root {
+            --green: #0a4d3b;
+            --gold: #d4a017;
+            --ink: #12352c;
+            --muted: #4d675e;
+            --paper: #f4f7f5;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: var(--paper);
+            color: var(--ink);
+        }
+        .slide {
+            display: none;
+            min-height: 100vh;
+            padding: 48px 7vw 96px;
+        }
+        .slide.active { display: block; }
+        .kicker {
+            color: var(--green);
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+        h1, h2 { margin: 8px 0 16px; line-height: 1.15; }
+        h1 { font-size: clamp(36px, 6vw, 64px); }
+        h2 { font-size: clamp(28px, 4vw, 44px); }
+        p, li { font-size: clamp(18px, 2vw, 24px); line-height: 1.45; }
+        ul { padding-left: 1.2em; }
+        .team { color: var(--muted); font-size: 20px; }
+        .card {
+            background: white;
+            border-radius: 18px;
+            padding: 18px 22px;
+            margin: 12px 0;
+            box-shadow: 0 8px 24px rgba(10, 77, 59, 0.08);
+        }
+        .nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background: var(--green);
+            color: white;
+        }
+        button {
+            border: 0;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .gold { color: var(--gold); }
+    </style>
+</head>
+<body>
+    <section class="slide active">
+        <p class="kicker">Lecture presentation</p>
+        <h1>Digital Equb</h1>
+        <p>A web platform for a trusted rotating savings circle.</p>
+        <p class="team">Hikma Mustefa · Dagmawi Lencho · Biniam Selamu · Yeyis · Elroi</p>
+    </section>
+    <section class="slide">
+        <p class="kicker">Problem</p>
+        <h2>Why digitize Equb?</h2>
+        <ul>
+            <li>Identity is hard to verify in chat or paper groups.</li>
+            <li>Contribution records get scattered.</li>
+            <li>Draws and payouts can be disputed.</li>
+            <li>Members miss later payment days.</li>
+            <li>Admin work must also work on a phone.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Product</p>
+        <h2>Three surfaces, one system</h2>
+        <div class="card"><strong>Public website.</strong> Landing page, Equbs, contact, and language switch.</div>
+        <div class="card"><strong>Member dashboard.</strong> Join, pay, save payout account, and follow draws.</div>
+        <div class="card"><strong>Super Admin.</strong> Members, Equbs, spinner, payout, website, and reports.</div>
+    </section>
+    <section class="slide">
+        <p class="kicker">Registration</p>
+        <h2>Fayda, OTP, then live face check</h2>
+        <ul>
+            <li>Member enters a 16-digit Fayda FAN.</li>
+            <li>OTP is sent to the phone linked with that ID.</li>
+            <li>Live camera check matches the Fayda photograph.</li>
+            <li>Member reviews the returned details and confirms.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Equb cycle</p>
+        <h2>From create to payout</h2>
+        <ul>
+            <li>Admin creates the Equb and members join until it is full.</li>
+            <li>Join requires a saved CBE or Telebirr payout account and the membership agreement.</li>
+            <li>Verify.ET confirms contributions.</li>
+            <li>On payout day the spinner draws one winner.</li>
+            <li>Admin pays the saved account and records the receipt.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Architecture</p>
+        <h2>PHP, SQLite, and browser checks</h2>
+        <ul>
+            <li>PHP pages and API endpoints hold the business rules.</li>
+            <li>SQLite stores members, Equbs, draws, and transactions.</li>
+            <li>Fayda, GeezSMS, and Verify.ET stay on the server.</li>
+            <li>Public IDs use WCU codes for members, Equbs, and transactions.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Security</p>
+        <h2>What we protect</h2>
+        <ul>
+            <li>API keys stay in server settings.</li>
+            <li>CSRF tokens protect posts.</li>
+            <li>FAN values are masked in admin views.</li>
+            <li>Camera frames are not kept as video.</li>
+            <li>Deleted members with payments keep their financial history.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Demo path</p>
+        <h2>What to show in class</h2>
+        <ul>
+            <li>Landing page and language switch.</li>
+            <li>Register and login screens.</li>
+            <li>Admin overview and one Equb: Edit, Spin, Payout, Participants.</li>
+            <li>Website Management and reports.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Close</p>
+        <h2>Digital Equb keeps the circle in one record.</h2>
+        <p>Identity, contribution, draw, and payout stay connected from registration to the last round.</p>
+        <p class="team">Hikma Mustefa · Dagmawi Lencho · Biniam Selamu · Yeyis · Elroi</p>
+        <p class="gold">Questions</p>
+    </section>
+    <div class="nav">
+        <button type="button" id="prev">Previous</button>
+        <span id="count">1 / 9</span>
+        <button type="button" id="next">Next</button>
+    </div>
+    <script>
+        const slides = [...document.querySelectorAll(".slide")];
+        const count = document.getElementById("count");
+        let index = 0;
+        function show(next) {
+            index = Math.max(0, Math.min(slides.length - 1, next));
+            slides.forEach((slide, i) => slide.classList.toggle("active", i === index));
+            count.textContent = (index + 1) + " / " + slides.length;
+        }
+        document.getElementById("prev").onclick = () => show(index - 1);
+        document.getElementById("next").onclick = () => show(index + 1);
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowRight" || event.key === " ") show(index + 1);
+            if (event.key === "ArrowLeft") show(index - 1);
+        });
+    </script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 <?php
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
@@ -21,7 +22,7 @@ if (!$flow || empty($flow['purpose'])) {
 
 if (($flow['purpose'] ?? '') === 'login') {
     if (!is_valid_login_otp($otp)) {
-        json_response(['ok' => false, 'message' => 'Enter the OTP sent to your phone.'], 422);
+        json_response(['ok' => false, 'message' => 'Enter the 6-digit OTP.'], 422);
     }
 } elseif (!is_valid_otp($otp)) {
     json_response(['ok' => false, 'message' => 'Enter the 6-digit OTP.'], 422);
@@ -35,8 +36,7 @@ if (($flow['purpose'] ?? '') === 'login') {
     }
 
     $member = $result['member'];
-    $_SESSION['member_id'] = (int) $member['id'];
-    unset($_SESSION['otp_flow'], $_SESSION['pending_profile']);
+    session_login_member((int) $member['id']);
 
     db()->prepare('UPDATE members SET last_login_at = ? WHERE id = ?')->execute([date('c'), $member['id']]);
     record_login('member', (int) $member['id'], mask_phone((string) ($member['phone'] ?? '')), true);
