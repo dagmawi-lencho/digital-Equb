@@ -1,4 +1,4 @@
-/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi */
+/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe */
 (function () {
     const nav = document.querySelector("[data-auth-nav]");
     const footerAuth = document.getElementById("footerAuthLinks");

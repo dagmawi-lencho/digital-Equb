@@ -1,221 +1,346 @@
-# Digital Equb Lecture Notes
+# Digital Equb Presentation Documentation
 
 **Project:** Digital Equb  
-**Team:** Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi  
+**Team:** Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe  
 **Live site:** https://digitalequb.yegnarideservice.com  
+**Presentation slides:** https://digitalequb.yegnarideservice.com/docs/lecture.html  
+**PDF:** https://digitalequb.yegnarideservice.com/docs/Digital-Equb-Presentation.pdf  
 **Stack:** HTML, CSS, JavaScript, PHP 8, SQLite
 
-These notes are written for a classroom lecture. Open `docs/lecture.html` in a browser to present the same material as slides.
+This document is the speaker script for the class presentation. Use the slides to present, and use these notes when the instructor asks why a rule exists.
 
 ---
 
-## 1. Opening
+## 1. Title and team
 
-Digital Equb is a web platform for a traditional Ethiopian Equb, also called a rotating savings circle.
+Digital Equb is a web system for a traditional Ethiopian rotating savings circle.
 
-In a classic Equb:
+Team:
 
-1. A group of members agrees to contribute the same amount on a fixed schedule.
-2. The collected money is paid out to one member in each round.
-3. The circle continues until every member has received a payout.
+- Hikma Mustefa
+- Dagmawi Lencho
+- Biniam Selamu
+- Yeyis Tsegaye
+- Elroie Girma
+- Henok Abebe
 
-Our system moves that process online. Members register with Fayda, join an Equb, pay contributions, and receive payouts. The Super Admin manages members, Equbs, draws, payments, the public website, and reports.
-
-**Lecture goal:** explain the problem, the full member and admin flow, the architecture, and the security choices.
-
----
-
-## 2. Problem
-
-A paper or chat-based Equb has common problems:
-
-- Member identity is hard to verify.
-- Contribution records are scattered.
-- Draw results can be disputed.
-- Payout account details are shared in messages.
-- Members miss later contribution days.
-- The public website and the real Equb list can drift apart.
-- Admin work is slow on a phone.
-
-Digital Equb keeps one record of members, Equbs, contributions, draws, and payouts.
+**Opening sentence:**  
+We digitized Equb so identity, contribution, draw, and payout stay in one trusted record.
 
 ---
 
-## 3. What the system does
+## 2. Problem statement
 
-### Public website
+A paper or chat Equb usually fails in the same places:
 
-- Landing page content is controlled from Admin → Website Management.
-- Visitors can read About, Equbs, services, contact, and map details.
-- Active public Equbs come from real admin Equb records.
+1. Anyone can claim to be a member.
+2. Payment screenshots are hard to check.
+3. Draw results can be questioned.
+4. Payout account numbers are sent in messages.
+5. Members forget later contribution days.
+6. The public website can show Equbs that are not real.
+7. Admin work is slow on a phone.
 
-### Member registration
+**Presentation point:** the project is not only a website. It is a rule-based financial workflow.
+
+---
+
+## 3. Objectives
+
+The system must:
+
+- Verify a real person before creating an account.
+- Let only verified members join an Equb.
+- Record every contribution, fee, and payout.
+- Draw one unpaid member per payout round.
+- Pay the winner only to a saved CBE or Telebirr account.
+- Keep the public site, member dashboard, and admin panel on the same data.
+
+---
+
+## 4. System overview
+
+Digital Equb has three surfaces and one database.
+
+| Surface | Who uses it | Main job |
+| --- | --- | --- |
+| Public website | Visitors | Explain the service and show real public Equbs |
+| Member dashboard | Registered members | Join, pay, save payout account, follow draws |
+| Super Admin | Administrator | Create Equbs, verify operations, spin, pay, report |
+
+All three surfaces read the same SQLite database. That is why a member who joins in the app appears immediately in admin, and why a public Equb card comes from a real admin Equb.
+
+---
+
+## 5. Good logic used in the system
+
+This is the section to emphasize for marks. Each rule exists to stop a real Equb problem.
+
+### 5.1 Identity logic: Fayda + OTP + live face
+
+Registration is not a normal name-and-password form.
 
 1. The member enters a 16-digit Fayda FAN.
 2. Fayda sends an OTP to the phone linked with that ID.
-3. After OTP verification, the member completes a live face check against the Fayda photograph.
-4. The member reviews the Fayda details and confirms the account.
+3. After OTP success, the member must pass a live camera check.
+4. The browser asks the member to position the face, then blink or turn the head.
+5. The server compares the live face with the Fayda photograph.
+6. The match must be within the face-distance threshold of `0.52`.
+7. The live frame and blink frame must be different, so a still photo cannot pass.
+8. Only then can the member review the Fayda details and confirm the account.
 
-### Member login
+**Why this logic is good:**  
+OTP proves control of the linked phone. The live face check proves the person at the camera is the Fayda owner. A stolen FAN alone is not enough.
 
-- Members log in with phone number and SMS OTP.
-- GeezSMS delivers the login OTP.
-- One active session is kept per account.
+If the phone browser cannot open the live camera, the page asks for two camera photos: eyes open, then eyes closed. The server still requires two different frames and a face match.
 
-### Member dashboard
+### 5.2 Login logic: phone OTP, one session
 
-- View joined Equbs, contributions, and payout status.
-- Save a CBE or Telebirr payout account.
-- Join an Equb only after saving a payout account and reading the membership agreement.
-- Pay later contribution days when they become due.
-- See a congratulations ceremony after being drawn.
+Members log in with phone number and SMS OTP through GeezSMS. There is no member password to leak or reuse.
 
-### Super Admin
+The system keeps one active session per account. If the same member logs in on another device, the older session is closed.
 
-- Manage members, Equbs, transactions, paying accounts, and payout accounts.
-- Create an Equb, open it when full, or open it with the members who already joined.
-- Run the payout-date draw spinner.
-- Pay the drawn winner to the saved CBE or Telebirr account.
-- Edit landing page sections, language, agreement text, and API integrations.
-- Export reports.
+**Why this logic is good:**  
+Equb money actions should belong to one current session, not several open browsers.
+
+### 5.3 Join gate logic
+
+A member cannot join an Equb unless all of these are true:
+
+- The account is active.
+- A CBE or Telebirr payout account is already saved.
+- The Equb still has a free seat.
+- The member is not already in that Equb.
+- The member scrolled through the membership agreement and accepted it.
+- The first contribution receipt is verified.
+
+**Why this logic is good:**  
+If a member is drawn later, admin already knows where to pay. The agreement is not a hidden checkbox; the member must read it first. A full Equb hides Add member so the circle cannot grow past its size.
+
+### 5.4 Open-with-joined-members logic
+
+If an Equb asked for 15 members and only 10 joined, admin can open it with those 10.
+
+The system then:
+
+- Sets the member count to the joined total.
+- Recalculates the end date from that new total.
+- Activates the Equb.
+- Uses the joined count in later pot and payout calculations.
+
+At least 2 joined members are required.
+
+**Why this logic is good:**  
+A real Equb should not stay blocked forever because a few seats stayed empty. The money math must follow the people who actually joined.
+
+### 5.5 Contribution logic
+
+- The first contribution is due on the day the member joins.
+- Each member must pay one contribution per round.
+- The number of rounds equals the Equb member count.
+- Later due dates follow the Equb frequency: daily, weekly, bi-weekly, or monthly.
+- When a later due date arrives, the member dashboard shows a pay popup.
+- If the due date has passed, a late fee can be recorded.
+
+**Why this logic is good:**  
+The first payment proves the member is serious. Later popups stop members from missing a round. The round count matches the classic Equb rule: every member pays once for each payout turn.
+
+### 5.6 Payment verification logic
+
+Members pay to the admin CBE or Telebirr receiving account, then enter the receipt number.
+
+Verify.ET checks the receipt. The system rejects the payment if:
+
+- The money did not go to the Digital Equb receiving account.
+- The receipt was already confirmed before.
+- The Equb is already full, for a join payment.
+
+**Why this logic is good:**  
+A typed reference is not enough. The receipt must be real, unused, and paid to the correct account.
+
+### 5.7 Draw logic
+
+The spinner opens only when:
+
+- The Equb is active.
+- The payout date has arrived.
+- The previous winner has already been paid.
+- At least one member has not yet been drawn.
+
+A member who was already drawn cannot be drawn again. Deleted members are not draw candidates.
+
+The spinner can run automatically on the payout date, or admin can start it manually. After a draw, SMS notifies the Equb.
+
+**Why this logic is good:**  
+The next winner should not be drawn while the current winner is still unpaid. One member, one payout. The lock messages tell admin exactly why the spinner is closed.
+
+### 5.8 Payout logic
+
+When a winner is drawn:
+
+- The member sees a congratulations ceremony with Go claim and Close.
+- Admin sees the winner name, saved payout account, and Pay now.
+
+Admin payout requires:
+
+- The drawn member.
+- A saved CBE or Telebirr account.
+- A receipt reference number.
+- Every member paid for the current round.
+- Enough collected funds for the payout and commission.
+
+The pot is:
+
+`contribution amount × current member count`
+
+Commission is taken from that pot. The winner receives:
+
+`pot − commission`
+
+The payout and commission are stored as separate successful transactions. A success popup confirms the payment. After that, the spinner stays locked until the next draw date.
+
+**Why this logic is good:**  
+Admin does not type a random amount or a random account. The system selects the drawn winner, uses the saved account, and refuses payout if the round is not fully collected.
+
+### 5.9 Public ID logic
+
+People see public codes, not raw database numbers:
+
+- Member ID: `WCU` + 4 digits
+- Equb ID: `WCU` + 6 digits
+- Transaction ID: `WCU` + 8 letters or digits
+
+**Why this logic is good:**  
+Public codes are easier to read in a lecture or support call, and they do not expose the internal row number.
+
+### 5.10 Delete logic
+
+Admin can soft-delete a member. The member leaves the active list and Equb seats are freed. If the member has transactions, the financial history stays.
+
+**Why this logic is good:**  
+A savings system must not erase payment records just because an account is closed.
+
+### 5.11 Website logic
+
+Landing page sections are edited in Admin → Website Management. Public Equb cards come from real active Equbs, not from hardcoded sample cards.
+
+**Why this logic is good:**  
+Visitors see the same Equbs that admin is actually running.
 
 ---
 
-## 4. Equb lifecycle
+## 6. Equb lifecycle for the demo
 
-Use this sequence during the lecture.
+Walk this order in class:
 
-1. **Create.** Admin creates an Equb with contribution amount, frequency, member count, start date, and first payout date.
-2. **Join.** Members join until the Equb is full. A member must have a saved payout account and must scroll through the agreement.
-3. **Open.** If the Equb is full, it can activate. If it is not full, admin can open it with the joined members. The member count and calculations then use that joined total.
-4. **Contribute.** The first contribution is due on joining. Later rounds create a pay popup when the contribution day arrives.
-5. **Verify payment.** Contributions are checked through Verify.ET against CBE or Telebirr paying accounts.
-6. **Draw.** On the payout date, the spinner can run automatically or be started by admin. The spinner stays locked while the current winner is unpaid. After payment, it stays locked until the next draw date.
-7. **Payout.** Admin sees the drawn member, saved bank account, and Pay now. Admin enters the receipt reference and pays. A success popup confirms the payout.
-8. **Repeat.** The circle continues until every member has been drawn, then the Equb can be completed.
+1. Admin creates an Equb.
+2. Member saves a payout account.
+3. Member reads the agreement and joins with a verified receipt.
+4. Equb opens when full, or admin opens it with the joined members.
+5. Members pay later rounds when the due popup appears.
+6. On payout day the spinner draws one winner.
+7. Winner claims. Admin pays the saved account and records the receipt.
+8. Spinner waits until the next payout date.
+9. After every member has been drawn, the Equb can be completed.
 
 ---
 
-## 5. Architecture
-
-The project stays in one PHP application. There is no separate demo app.
+## 7. Architecture
 
 ```
 Browser
-  ├─ Public pages: index.php, login.php, register.php
-  ├─ Member app: app/
-  └─ Super Admin: admin/
-        │
-        ▼
-PHP pages and api/ endpoints
-        │
-        ├─ includes/bootstrap.php
-        ├─ includes/db.php          SQLite
-        ├─ includes/fayda.php       Fayda FAN + OTP
-        ├─ includes/geezsms.php     SMS OTP
-        ├─ includes/verifyet.php    payment verification
-        ├─ includes/face.php        face match
-        ├─ includes/platform.php    Equb, draw, payout rules
-        └─ includes/website.php     landing page CMS
-        │
-        ▼
-data/digitalequb.sqlite
+  Public pages, member app, Super Admin
+        |
+        v
+PHP pages and API endpoints
+        |
+        +-- Fayda FAN and OTP
+        +-- GeezSMS login OTP
+        +-- Verify.ET receipts
+        +-- Face match
+        +-- Equb, draw, and payout rules
+        +-- Website CMS
+        |
+        v
+SQLite database
 ```
 
-### Main folders
+Important folders:
 
 | Path | Role |
 | --- | --- |
-| `index.php` | Public landing page |
 | `register.php` | Fayda registration and face check |
 | `login.php` | Phone OTP login |
 | `app/` | Member dashboard |
-| `admin/` | Super Admin dashboard |
-| `api/` | OTP, face check, draw, public site, session state |
-| `includes/` | Shared PHP logic |
-| `assets/` | Dashboard CSS/JS and face models |
-| `data/` | SQLite database, sessions, photos, uploads |
-| `docs/` | Lecture notes and slides |
-
-### Public IDs
-
-Internal database IDs stay numeric. People see public codes:
-
-- Member ID: `WCU` + 4 digits, for example `WCU4412`
-- Equb ID: `WCU` + 6 digits, for example `WCU672845`
-- Transaction ID: `WCU` + 8 letters or digits
+| `admin/` | Super Admin |
+| `api/` | OTP, face check, draw, public site |
+| `includes/platform.php` | Equb, draw, contribution, and payout rules |
+| `includes/verifyet.php` | Payment verification and join agreement |
+| `includes/face.php` | Face match and liveness checks |
+| `data/` | Database, sessions, photos, uploads |
 
 ---
 
-## 6. Technology choices
+## 8. Security points
 
-- **PHP** renders pages and protects business rules on the server.
-- **SQLite** keeps the project portable for local work and cPanel hosting.
-- **JavaScript** handles OTP forms, face capture, landing page behavior, and dashboard interactions.
-- **face-api.js** detects the live face and blink or head-turn liveness in the browser.
-- **Node.js matcher** on the server compares the live face with the Fayda photograph.
-- **HTTPS** is required on the live site so the camera can open.
-- **English, Amharic, and Afaan Oromo** are available in the public site, member app, and admin panel.
+Say these without showing secrets, full FAN numbers, OTP codes, or full account numbers.
 
----
-
-## 7. Security points for the lecture
-
-Explain these without showing secrets, full FAN numbers, OTP codes, or full account numbers.
-
-- Fayda, GeezSMS, and Verify.ET keys stay in server settings. They are not hardcoded in page JavaScript.
+- API keys stay in server settings.
 - CSRF tokens protect form and API posts.
-- Passwords for admin are stored as hashes.
+- Admin passwords are stored as hashes.
 - Session cookies are HTTP-only.
-- FAN values are masked in the admin member view.
-- Camera frames are used for the face check and are not stored as video.
-- A member with financial records is soft-deleted. The payment history stays.
-- Live HTTP visits are redirected to HTTPS.
-- Demo mode stays off. The lecture uses real application flows.
+- FAN values are masked in admin views.
+- Camera frames are used for the check and are not stored as video.
+- Live HTTP visits redirect to HTTPS so the camera can open.
+- Demo mode stays off.
 
 ---
 
-## 8. Suggested lecture demo
+## 9. Languages and mobile
 
-Keep the demo short. Do not send a real OTP unless the instructor asks for a live registration.
+The public site, member dashboard, and admin panel support English, Amharic, and Afaan Oromo.
 
-1. Open the landing page and switch language.
-2. Show Register and explain FAN → OTP → face check → confirm.
-3. Show Login and explain phone OTP.
-4. Open Super Admin overview.
-5. Open an Equb and walk through Edit, Spin, Payout, and Participants.
-6. Show that a full Equb hides Add member.
-7. Show Website Management and explain that landing page text is admin-controlled.
-8. Show Reports or Transactions.
-
-If a live member login is not available, use the admin screens and the architecture diagram.
+On a phone, the admin and member dashboards keep the same actions as desktop: menu, tables, Equb tabs, and forms remain usable.
 
 ---
 
-## 9. Team
+## 10. Suggested 8-minute presentation
 
-| Name | Role in the lecture |
-| --- | --- |
-| Hikma Mustefa | Project team member |
-| Dagmawi Lencho | Project team member |
-| Biniam Selamu | Project team member |
-| Yeyis | Project team member |
-| Elroi | Project team member |
+1. **1 min.** Problem and Equb meaning.
+2. **1 min.** Three surfaces, one database.
+3. **1.5 min.** Registration logic: Fayda, OTP, live face.
+4. **2 min.** Equb logic: join gate, contribution, draw lock, payout formula.
+5. **1.5 min.** Live demo of landing page, register/login, and one admin Equb.
+6. **1 min.** Security, team, and close.
 
-Each project source file carries the same team line so the lecture materials and the code stay attributed to the group.
+Do not send a real OTP unless the instructor asks for a live registration.
 
 ---
 
-## 10. Closing points
+## 11. Likely instructor questions
 
-- Digital Equb digitizes a familiar community savings practice.
-- Identity, payment, draw, and payout stay in one system.
-- Members use phone OTP and Fayda. Admin controls the circle.
-- The same codebase serves the public site, member dashboard, and Super Admin.
+**Why not use only a password?**  
+A password does not prove the person owns the Fayda identity. Phone OTP and a live face check do.
 
-**Questions to invite**
+**Why save a payout account before joining?**  
+The winner must already have a CBE or Telebirr destination when the draw happens.
 
-- Why verify Fayda and a live face before creating an account?
-- Why must a payout account be saved before joining?
-- Why lock the spinner until the current winner is paid?
-- Why keep financial records after a member is deleted?
+**Why lock the spinner after a draw?**  
+The current winner must be paid before the next round starts.
+
+**Why can admin open an Equb before it is full?**  
+A real group may start with the members who already joined. The count and money math then follow that joined total.
+
+**Why keep records after delete?**  
+Contributions and payouts are financial history. Soft delete removes access and keeps the ledger.
+
+**How is the winner amount calculated?**  
+Pot = contribution × member count. Winner amount = pot − commission.
+
+---
+
+## 12. Closing
+
+Digital Equb keeps a community savings circle in one system. The important work is the logic: verify the person, verify the payment, draw one unpaid member, and pay only the saved account after the round is fully collected.
+
+Team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe.

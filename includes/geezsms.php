@@ -1,5 +1,5 @@
 <?php
-// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe
 declare(strict_types=1);
 
 function geezsms_token(): string

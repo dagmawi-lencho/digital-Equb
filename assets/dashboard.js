@@ -1,4 +1,4 @@
-/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi */
+/* Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe */
 document.addEventListener('DOMContentLoaded', () => {
     const body = document.body;
     const openBtn = document.querySelector('[data-open-sidebar]');

@@ -1,5 +1,5 @@
 <?php
-// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
+// Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 $member = require_member();
 $q = trim((string) ($_GET['q'] ?? ''));

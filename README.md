@@ -2,10 +2,14 @@
 
 Digital Equb is a local PHP and SQLite platform for Fayda-based member registration, Super Admin operations, and member dashboards.
 
-**Team:** Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi
+**Team:** Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe
 
-Lecture notes: `docs/LECTURE.md`  
-Lecture slides: `docs/lecture.html`
+Lecture notes: `docs/LECTURE.md` and `docs/notes.html`  
+Lecture slides: `docs/lecture.html`  
+PDF: `docs/Digital-Equb-Presentation.pdf`  
+Live presentation: https://digitalequb.yegnarideservice.com/docs/lecture.html  
+Live speaker notes: https://digitalequb.yegnarideservice.com/docs/notes.html  
+Live PDF: https://digitalequb.yegnarideservice.com/docs/Digital-Equb-Presentation.pdf
 
 ## Run locally
 

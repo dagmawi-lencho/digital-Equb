@@ -1,0 +1,94 @@
+<!-- Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Equb Presentation Notes</title>
+    <style>
+        body { margin: 0; font-family: "Segoe UI", sans-serif; background: #f4f7f5; color: #12352c; }
+        main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+        h1, h2, h3 { line-height: 1.2; }
+        p, li { line-height: 1.55; font-size: 18px; }
+        .card { background: white; border-radius: 16px; padding: 18px 20px; margin: 14px 0; }
+        a { color: #0a4d3b; }
+        code { background: #e7f0ec; padding: 1px 6px; border-radius: 6px; }
+    </style>
+</head>
+<body>
+<main>
+    <p><a href="lecture.html">Back to slides</a> · <a href="Digital-Equb-Presentation.pdf">Download PDF</a></p>
+    <h1>Digital Equb Presentation Notes</h1>
+    <p>Team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe</p>
+    <p>Live site: <a href="https://digitalequb.yegnarideservice.com">https://digitalequb.yegnarideservice.com</a></p>
+
+    <div class="card">
+        <h2>1. Opening</h2>
+        <p>Digital Equb is a web system for a traditional Ethiopian rotating savings circle. Members contribute the same amount on a schedule, and one member receives the pot in each round until every member has been paid.</p>
+        <p>We digitized Equb so identity, contribution, draw, and payout stay in one trusted record.</p>
+    </div>
+
+    <div class="card">
+        <h2>2. Problem</h2>
+        <ul>
+            <li>Identity is hard to verify in chat or paper groups.</li>
+            <li>Payment screenshots are hard to check.</li>
+            <li>Draws and payouts can be disputed.</li>
+            <li>Payout account numbers are sent in messages.</li>
+            <li>Members miss later contribution days.</li>
+            <li>The public website can drift away from real Equbs.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>3. Good logic used in the system</h2>
+        <h3>Identity</h3>
+        <p>Registration uses Fayda FAN, OTP, and a live face check. OTP proves the linked phone. The live camera proves the person. The live frame and blink frame must be different, and the face match must stay within the server threshold. A stolen FAN alone cannot create an account.</p>
+        <h3>Login</h3>
+        <p>Members log in with phone OTP through GeezSMS. One active session is kept per account.</p>
+        <h3>Join gate</h3>
+        <p>A member can join only after saving a CBE or Telebirr payout account, reading the membership agreement, and paying a verified first contribution. A full Equb hides Add member.</p>
+        <h3>Open with joined members</h3>
+        <p>If an Equb asked for 15 members and 10 joined, admin can open it with those 10. The member count, end date, and payout math then use the joined total. At least 2 members are required.</p>
+        <h3>Contributions</h3>
+        <p>The first contribution is due on joining. Later due dates follow the Equb frequency. When a later day arrives, the member sees a pay popup. A late payment can create a late fee.</p>
+        <h3>Payment verification</h3>
+        <p>Verify.ET checks the receipt. The system rejects a receipt that was already used or paid to the wrong receiving account.</p>
+        <h3>Draw</h3>
+        <p>The spinner opens only when the Equb is active, the payout date has arrived, the previous winner is paid, and at least one member has not been drawn. A member cannot win twice.</p>
+        <h3>Payout</h3>
+        <p>Pot = contribution × member count. Winner amount = pot − commission. Admin pays the drawn winner’s saved account and must enter a receipt reference. Payout is blocked until the round is fully collected.</p>
+        <h3>Records</h3>
+        <p>Public IDs use WCU codes. Soft delete removes access and keeps financial history.</p>
+    </div>
+
+    <div class="card">
+        <h2>4. Demo order</h2>
+        <ol>
+            <li>Admin creates an Equb.</li>
+            <li>Member saves a payout account.</li>
+            <li>Member reads the agreement and joins with a verified receipt.</li>
+            <li>Equb opens when full, or admin opens it with the joined members.</li>
+            <li>Members pay later rounds from the due popup.</li>
+            <li>On payout day the spinner draws one winner.</li>
+            <li>Admin pays the saved account and records the receipt.</li>
+            <li>The spinner waits until the next draw date.</li>
+        </ol>
+    </div>
+
+    <div class="card">
+        <h2>5. Likely questions</h2>
+        <p><strong>Why not only a password?</strong> A password does not prove Fayda identity. Phone OTP and a live face check do.</p>
+        <p><strong>Why save a payout account before joining?</strong> The winner must already have a CBE or Telebirr destination when the draw happens.</p>
+        <p><strong>Why lock the spinner after a draw?</strong> The current winner must be paid before the next round starts.</p>
+        <p><strong>How is the winner amount calculated?</strong> Pot = contribution × member count. Winner amount = pot − commission.</p>
+    </div>
+
+    <div class="card">
+        <h2>6. Closing</h2>
+        <p>Verify the person. Verify the payment. Draw one unpaid member. Pay only the saved account after the round is fully collected.</p>
+        <p>Team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe.</p>
+    </div>
+</main>
+</body>
+</html>

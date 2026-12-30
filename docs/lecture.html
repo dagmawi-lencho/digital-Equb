@@ -1,10 +1,10 @@
-<!-- Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis, Elroi -->
+<!-- Digital Equb team: Hikma Mustefa, Dagmawi Lencho, Biniam Selamu, Yeyis Tsegaye, Elroie Girma, Henok Abebe -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Digital Equb Lecture</title>
+    <title>Digital Equb Presentation</title>
     <style>
         :root {
             --green: #0a4d3b;
@@ -23,7 +23,7 @@
         .slide {
             display: none;
             min-height: 100vh;
-            padding: 48px 7vw 96px;
+            padding: 40px 7vw 110px;
         }
         .slide.active { display: block; }
         .kicker {
@@ -34,18 +34,28 @@
             font-size: 13px;
         }
         h1, h2 { margin: 8px 0 16px; line-height: 1.15; }
-        h1 { font-size: clamp(36px, 6vw, 64px); }
-        h2 { font-size: clamp(28px, 4vw, 44px); }
-        p, li { font-size: clamp(18px, 2vw, 24px); line-height: 1.45; }
+        h1 { font-size: clamp(34px, 6vw, 60px); }
+        h2 { font-size: clamp(26px, 4vw, 40px); }
+        p, li { font-size: clamp(17px, 1.8vw, 22px); line-height: 1.45; }
         ul { padding-left: 1.2em; }
-        .team { color: var(--muted); font-size: 20px; }
+        .team { color: var(--muted); font-size: 18px; }
         .card {
             background: white;
             border-radius: 18px;
-            padding: 18px 22px;
-            margin: 12px 0;
+            padding: 16px 20px;
+            margin: 10px 0;
             box-shadow: 0 8px 24px rgba(10, 77, 59, 0.08);
         }
+        .formula {
+            background: #0a4d3b;
+            color: white;
+            border-radius: 16px;
+            padding: 16px 20px;
+            font-size: 22px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        a { color: var(--green); }
         .nav {
             position: fixed;
             left: 0;
@@ -70,68 +80,101 @@
 </head>
 <body>
     <section class="slide active">
-        <p class="kicker">Lecture presentation</p>
+        <p class="kicker">Class presentation</p>
         <h1>Digital Equb</h1>
-        <p>A web platform for a trusted rotating savings circle.</p>
-        <p class="team">Hikma Mustefa · Dagmawi Lencho · Biniam Selamu · Yeyis · Elroi</p>
+        <p>A rule-based web system for a trusted rotating savings circle.</p>
+        <p class="team">Hikma Mustefa · Dagmawi Lencho · Biniam Selamu · Yeyis Tsegaye · Elroie Girma · Henok Abebe</p>
+        <p><a href="notes.html">Open the full speaker notes</a> · <a href="Digital-Equb-Presentation.pdf">Download PDF</a></p>
     </section>
     <section class="slide">
         <p class="kicker">Problem</p>
         <h2>Why digitize Equb?</h2>
         <ul>
             <li>Identity is hard to verify in chat or paper groups.</li>
-            <li>Contribution records get scattered.</li>
+            <li>Payment screenshots are hard to check.</li>
             <li>Draws and payouts can be disputed.</li>
-            <li>Members miss later payment days.</li>
+            <li>Members miss later contribution days.</li>
             <li>Admin work must also work on a phone.</li>
         </ul>
     </section>
     <section class="slide">
-        <p class="kicker">Product</p>
-        <h2>Three surfaces, one system</h2>
-        <div class="card"><strong>Public website.</strong> Landing page, Equbs, contact, and language switch.</div>
-        <div class="card"><strong>Member dashboard.</strong> Join, pay, save payout account, and follow draws.</div>
-        <div class="card"><strong>Super Admin.</strong> Members, Equbs, spinner, payout, website, and reports.</div>
+        <p class="kicker">Objective</p>
+        <h2>One record for the whole circle</h2>
+        <div class="card"><strong>Public website.</strong> Real Equbs and admin-controlled content.</div>
+        <div class="card"><strong>Member dashboard.</strong> Join, pay, save payout account, follow draws.</div>
+        <div class="card"><strong>Super Admin.</strong> Members, Equbs, spinner, payout, website, reports.</div>
     </section>
     <section class="slide">
-        <p class="kicker">Registration</p>
-        <h2>Fayda, OTP, then live face check</h2>
+        <p class="kicker">Logic 1</p>
+        <h2>Verify the person before the account exists</h2>
         <ul>
-            <li>Member enters a 16-digit Fayda FAN.</li>
-            <li>OTP is sent to the phone linked with that ID.</li>
-            <li>Live camera check matches the Fayda photograph.</li>
-            <li>Member reviews the returned details and confirms.</li>
+            <li>16-digit Fayda FAN starts registration.</li>
+            <li>OTP proves control of the linked phone.</li>
+            <li>Live face check proves the person at the camera.</li>
+            <li>Blink or head-turn stops a still photo.</li>
+            <li>Server match must stay within the face threshold.</li>
         </ul>
     </section>
     <section class="slide">
-        <p class="kicker">Equb cycle</p>
-        <h2>From create to payout</h2>
+        <p class="kicker">Logic 2</p>
+        <h2>Join only when payout is already possible</h2>
         <ul>
-            <li>Admin creates the Equb and members join until it is full.</li>
-            <li>Join requires a saved CBE or Telebirr payout account and the membership agreement.</li>
-            <li>Verify.ET confirms contributions.</li>
-            <li>On payout day the spinner draws one winner.</li>
-            <li>Admin pays the saved account and records the receipt.</li>
+            <li>Member must save a CBE or Telebirr payout account first.</li>
+            <li>Member must scroll through the membership agreement.</li>
+            <li>First contribution receipt is verified by Verify.ET.</li>
+            <li>A full Equb hides Add member.</li>
+            <li>If fewer members join, admin can open with the joined total.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Logic 3</p>
+        <h2>Every round has a due date and a verified payment</h2>
+        <ul>
+            <li>First contribution is due on the joining day.</li>
+            <li>Later rounds open a pay popup when the due date arrives.</li>
+            <li>Receipt must be unused and paid to the Equb receiving account.</li>
+            <li>Late payment can create a late fee.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Logic 4</p>
+        <h2>Draw one unpaid member, then lock the spinner</h2>
+        <ul>
+            <li>Spinner opens only on the payout date of an active Equb.</li>
+            <li>A member already drawn cannot be drawn again.</li>
+            <li>If the current winner is unpaid, the next draw stays locked.</li>
+            <li>After payout, the spinner waits until the next draw date.</li>
+        </ul>
+    </section>
+    <section class="slide">
+        <p class="kicker">Logic 5</p>
+        <h2>Payout uses collected money, not a typed guess</h2>
+        <p class="formula">Pot = contribution × member count</p>
+        <p class="formula">Winner amount = pot − commission</p>
+        <ul>
+            <li>Admin pays the drawn winner’s saved account.</li>
+            <li>Receipt reference is required.</li>
+            <li>Payout is blocked until the round is fully collected.</li>
         </ul>
     </section>
     <section class="slide">
         <p class="kicker">Architecture</p>
-        <h2>PHP, SQLite, and browser checks</h2>
+        <h2>PHP rules, SQLite records, server-side integrations</h2>
         <ul>
-            <li>PHP pages and API endpoints hold the business rules.</li>
+            <li>PHP keeps the business rules on the server.</li>
             <li>SQLite stores members, Equbs, draws, and transactions.</li>
-            <li>Fayda, GeezSMS, and Verify.ET stay on the server.</li>
+            <li>Fayda, GeezSMS, and Verify.ET keys stay on the server.</li>
             <li>Public IDs use WCU codes for members, Equbs, and transactions.</li>
         </ul>
     </section>
     <section class="slide">
         <p class="kicker">Security</p>
-        <h2>What we protect</h2>
+        <h2>Protect identity, money, and history</h2>
         <ul>
-            <li>API keys stay in server settings.</li>
             <li>CSRF tokens protect posts.</li>
             <li>FAN values are masked in admin views.</li>
-            <li>Camera frames are not kept as video.</li>
+            <li>Camera frames are not stored as video.</li>
+            <li>HTTPS is required for the live camera.</li>
             <li>Deleted members with payments keep their financial history.</li>
         </ul>
     </section>
@@ -140,21 +183,22 @@
         <h2>What to show in class</h2>
         <ul>
             <li>Landing page and language switch.</li>
-            <li>Register and login screens.</li>
-            <li>Admin overview and one Equb: Edit, Spin, Payout, Participants.</li>
+            <li>Register and login screens, then explain the identity logic.</li>
+            <li>One admin Equb: Edit, Spin, Payout, Participants.</li>
+            <li>Explain the payout formula and spinner lock.</li>
             <li>Website Management and reports.</li>
         </ul>
     </section>
     <section class="slide">
         <p class="kicker">Close</p>
-        <h2>Digital Equb keeps the circle in one record.</h2>
-        <p>Identity, contribution, draw, and payout stay connected from registration to the last round.</p>
-        <p class="team">Hikma Mustefa · Dagmawi Lencho · Biniam Selamu · Yeyis · Elroi</p>
+        <h2>Verify the person. Verify the payment. Draw one winner. Pay the saved account.</h2>
+        <p>That is the logic that keeps Digital Equb fair from registration to the last round.</p>
+        <p class="team">Hikma Mustefa · Dagmawi Lencho · Biniam Selamu · Yeyis Tsegaye · Elroie Girma · Henok Abebe</p>
         <p class="gold">Questions</p>
     </section>
     <div class="nav">
         <button type="button" id="prev">Previous</button>
-        <span id="count">1 / 9</span>
+        <span id="count">1 / 12</span>
         <button type="button" id="next">Next</button>
     </div>
     <script>
@@ -172,6 +216,7 @@
             if (event.key === "ArrowRight" || event.key === " ") show(index + 1);
             if (event.key === "ArrowLeft") show(index - 1);
         });
+        show(0);
     </script>
 </body>
 </html>
