@@ -257,3 +257,5 @@ if (forgotForm) {
         setBanner(banner, "If an account exists for this email, reset instructions will be sent once the backend is connected.", "success");
     });
 }
+
+hi
